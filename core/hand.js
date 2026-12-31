@@ -264,6 +264,34 @@ export class HandTracker {
     addEventListener('pointerup', release);
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('wheel', (e) => { h.depth = clamp01(h.depth - e.deltaY * 0.001); });
+    // Keyboard gesture triggers for testing without a camera
+    addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.code === 'KeyP') {
+        h.peace = !h.peace;
+        h.open = !h.peace && !h.fist && !h.point && !h.pinching;
+        h.visible = true; this._mouseActive = true;
+      } else if (e.code === 'KeyF') {
+        h.fist = true; h.open = false; h.point = false; h.peace = false;
+        h.pinching = false; h.pinch = 0; h.openness = 0;
+        h.visible = true; this._mouseActive = true;
+      } else if (e.code === 'KeyO') {
+        h.open = true; h.fist = false; h.point = false; h.peace = false;
+        h.pinching = false; h.pinch = 0; h.openness = 1;
+        h.visible = true; this._mouseActive = true;
+      } else if (e.code === 'Digit1') {
+        h.point = !h.point;
+        h.open = !h.point && !h.fist && !h.peace && !h.pinching;
+        h.visible = true; this._mouseActive = true;
+      }
+    });
+    addEventListener('keyup', (e) => {
+      if (e.code === 'KeyF') {
+        h.fist = false;
+        h.open = !h.point && !h.peace && !h.pinching;
+        h.openness = h.open ? 1 : 0.4;
+      }
+    });
   }
 
   /** Call at the END of every render frame — clears one‑shot edge flags (pinchStart/pinchEnd). */
@@ -271,14 +299,19 @@ export class HandTracker {
     for (const h of [this.byLabel.Left, this.byLabel.Right, this.mouseHand]) { h.pinchStart = false; h.pinchEnd = false; }
   }
 
-  // ── Picture‑in‑picture camera preview with skeleton ─────────────────
+  // ── Picture‑in‑picture camera preview with skeleton & CV overlay ────
   _setupPreview() {
     const c = document.createElement('canvas');
     c.className = 'cv-preview';
     c.width = 320; c.height = 180;
     document.body.appendChild(c);
-    this.previewCanvas = c; this.pctx = c.getContext('2d');
-    addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'h') c.classList.toggle('hidden'); });
+    this.previewCanvas = c; this.pctx = c.getContext('2d', { willReadFrequently: true });
+    this.cvOverlay = false;
+    this._prevLuma = null;
+    addEventListener('keydown', (e) => {
+      if (e.code === 'KeyH') c.classList.toggle('hidden');
+      if (e.code === 'KeyV') this.cvOverlay = !this.cvOverlay;
+    });
   }
 
   _drawPreview(res) {
@@ -288,6 +321,38 @@ export class HandTracker {
     ctx.translate(W, 0); ctx.scale(-1, 1);
     ctx.globalAlpha = 0.55; ctx.drawImage(this.video, 0, 0, W, H); ctx.globalAlpha = 1;
     ctx.restore();
+    if (this.cvOverlay) {
+      const img = ctx.getImageData(0, 0, W, H);
+      const d = img.data;
+      const luma = new Uint8Array(W * H);
+      for (let i = 0, p = 0; i < luma.length; i++, p += 4) {
+        luma[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+      }
+      const prev = this._prevLuma;
+      for (let y = 1; y < H - 1; y++) {
+        const row = y * W;
+        for (let x = 1; x < W - 1; x++) {
+          const i = row + x;
+          const gx = Math.abs(luma[i + 1] - luma[i - 1]);
+          const gy = Math.abs(luma[i + W] - luma[i - W]);
+          const edge = gx + gy;
+          const mot = prev ? Math.abs(luma[i] - prev[i]) : 0;
+          const p = i * 4;
+          if (edge > 28 || mot > 18) {
+            d[p] = Math.min(255, edge > 28 ? 56 : mot * 4);
+            d[p + 1] = Math.min(255, edge > 28 ? 246 : 62);
+            d[p + 2] = Math.min(255, edge > 28 ? 255 : 165);
+            d[p + 3] = 220;
+          } else {
+            d[p] = (d[p] * 0.25) | 0;
+            d[p + 1] = (d[p + 1] * 0.25) | 0;
+            d[p + 2] = (d[p + 2] * 0.32) | 0;
+          }
+        }
+      }
+      this._prevLuma = luma;
+      ctx.putImageData(img, 0, 0);
+    }
     for (const h of this.hands) {
       const L = h.lm;
       ctx.strokeStyle = h.pinching ? '#ff3ea5' : '#38f6ff';
