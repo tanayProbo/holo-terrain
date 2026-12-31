@@ -1,0 +1,124 @@
+@import './core/base.css';
+
+:root {
+  --accent: #ff3ea5;
+  --accent-cyan: #38f6ff;
+  --accent-gold: #ffe08a;
+  --glass: rgba(11, 5, 26, 0.44);
+  --line: rgba(255, 62, 165, 0.22);
+}
+
+html,
+body {
+  background: #050210;
+  color: #f4ebff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cv-header {
+  border-color: rgba(255, 62, 165, 0.22);
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(255, 62, 165, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cv-header h2 {
+  background: linear-gradient(90deg, #fff 0%, #ff9bd2 55%, #38f6ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cv-legend {
+  min-width: 248px;
+  border-color: rgba(56, 246, 255, 0.16);
+}
+
+.cv-legend .cv-g span {
+  min-width: 82px;
+}
+
+.cv-telemetry {
+  border-color: rgba(255, 62, 165, 0.18);
+  flex-wrap: wrap;
+}
+
+.cv-telemetry b {
+  text-shadow: 0 0 10px rgba(255, 62, 165, 0.45);
+}
+
+.cv-preview {
+  border-color: rgba(56, 246, 255, 0.25);
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.55),
+    0 0 20px rgba(56, 246, 255, 0.12);
+}
+
+.cv-loader {
+  background: radial-gradient(circle at 50% 48%, #210738 0%, #0a0318 46%, #020108 82%);
+}
+
+/* Subtle bottom-center action pills */
+.ht-controls {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  pointer-events: auto;
+}
+
+.ht-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 235, 255, 0.82);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ht-btn:hover {
+  border-color: rgba(255, 62, 165, 0.65);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(255, 62, 165, 0.35);
+}
+
+.ht-btn.active {
+  background: rgba(255, 62, 165, 0.22);
+  border-color: #ff3ea5;
+  color: #fff;
+  box-shadow: 0 0 16px rgba(255, 62, 165, 0.38);
+}
+
+.ht-btn.cyan.active {
+  background: rgba(56, 246, 255, 0.18);
+  border-color: #38f6ff;
+  box-shadow: 0 0 16px rgba(56, 246, 255, 0.35);
+}
+
+@media (max-width: 900px) {
+  .ht-controls {
+    bottom: 84px;
+  }
+}
+
+@media (max-width: 760px) {
+  .cv-preview {
+    display: none;
+  }
+  .ht-controls {
+    display: none;
+  }
+}
